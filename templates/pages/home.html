@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Поиск авиабилетов — SkyRoute{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Путешествия начинаются здесь</p>
+  <h1>Найдите свой следующий рейс</h1>
+  <p class="muted">Поиск авиарейсов по расписанию и направлениям.</p>
+</section>
+<section class="panel">
+  <h2>Поиск рейсов</h2>
+  <form action="{% url 'flights:search' %}" method="get" class="search-form">
+    <div class="field"><label for="{{ form.departure.id_for_label }}">Откуда</label>{{ form.departure }}</div>
+    <div class="field"><label for="{{ form.arrival.id_for_label }}">Куда</label>{{ form.arrival }}</div>
+    <div class="field"><label for="{{ form.departure_date.id_for_label }}">Дата вылета</label>{{ form.departure_date }}</div>
+    <button class="button" type="submit">Найти рейсы</button>
+  </form>
+</section>
+{% endblock %}

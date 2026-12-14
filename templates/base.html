@@ -1,0 +1,19 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SkyRoute — авиабилеты{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <script defer src="{% static 'js/main.js' %}"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'flights:home' %}">SkyRoute</a>
+    <nav><a href="{% url 'flights:home' %}">Поиск рейсов</a><a href="/admin/">Администрирование</a></nav>
+  </header>
+  <main class="container">{% block content %}{% endblock %}</main>
+  <footer class="site-footer">SkyRoute · учебный проект по базам данных</footer>
+</body>
+</html>

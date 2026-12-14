@@ -1,0 +1,41 @@
+:root {
+  --ink: #17243b; --muted: #718096; --blue: #2356d8;
+  --bg: #f4f7fb; --line: #e4eaf2; --white: #fff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, system-ui, sans-serif; }
+a { color: inherit; text-decoration: none; }
+.site-header { height: 72px; padding: 0 max(5vw, calc((100% - 1120px)/2)); background: var(--white); display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+.brand { font-size: 23px; font-weight: 800; letter-spacing: -.8px; color: var(--blue); }
+nav { display:flex; gap:26px; color:#526078; font-size:14px; }
+.container { width:min(1120px, 90%); margin: 56px auto 80px; min-height:65vh; }
+.hero { margin: 0 0 34px; }
+h1 { font-size: clamp(32px, 5vw, 48px); line-height:1.1; letter-spacing:-1.7px; margin:8px 0 12px; }
+h2 { margin:0 0 16px; }
+.eyebrow { color:var(--blue); text-transform:uppercase; font-weight:700; font-size:12px; letter-spacing:1.5px; }
+.muted { color:var(--muted); } .small { font-size:13px; }
+.panel, .flight-card, .empty-state { background:var(--white); border:1px solid var(--line); border-radius:16px; padding:28px; box-shadow:0 8px 28px #17243b08; }
+.search-form { display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:14px; align-items:end; }
+.field { display:flex; flex-direction:column; gap:7px; }
+label { font-size:13px; font-weight:650; }
+input, select { width:100%; min-height:46px; border:1px solid #d9e1ed; border-radius:9px; padding:0 12px; background:white; color:var(--ink); font:inherit; }
+.button { border:0; border-radius:9px; padding:13px 22px; background:var(--blue); color:white; font-weight:700; cursor:pointer; min-height:46px; }
+.button:hover { filter:brightness(.92); }
+.page-heading { margin-bottom:24px; }
+.text-link { color:var(--blue); font-weight:650; font-size:14px; }
+.flight-card { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:20px; align-items:center; margin:14px 0; }
+.flight-card h2 { font-size:24px; margin:5px 0; }
+.flight-card p { margin:4px 0; }
+.arrow { color:var(--blue); }
+.empty-state { text-align:center; padding:52px 24px; }
+.alert { background:#fff1f0; border:1px solid #ffd3cf; padding:14px; border-radius:10px; margin:16px 0; }
+.site-footer { text-align:center; color:var(--muted); border-top:1px solid var(--line); padding:28px; font-size:13px; }
+@media (max-width: 800px) {
+  .search-form { grid-template-columns:1fr 1fr; }
+  .flight-card { grid-template-columns:1fr 1fr; }
+}
+@media (max-width: 520px) {
+  .site-header { padding:0 5%; } nav { gap:12px; font-size:12px; }
+  .container { margin-top:34px; }
+  .search-form, .flight-card { grid-template-columns:1fr; }
+}

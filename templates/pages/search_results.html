@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Результаты поиска — SkyRoute{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">Расписание</p><h1>Доступные рейсы</h1>
+  <a href="{% url 'flights:home' %}" class="text-link">← Изменить поиск</a>
+</section>
+{% if form.errors %}<div class="alert">{{ form.errors }}</div>{% endif %}
+{% for flight in flights %}
+  <article class="flight-card">
+    <div><span class="muted small">{{ flight.flight_number }}</span>
+      <h2>{{ flight.departure_airport.iata_code }} <span class="arrow">→</span> {{ flight.arrival_airport.iata_code }}</h2>
+      <p>{{ flight.departure_airport.city }} — {{ flight.arrival_airport.city }}</p></div>
+    <div><strong>{{ flight.departure_time|date:"d.m.Y H:i" }}</strong><p class="muted small">Вылет</p></div>
+    <div><strong>{{ flight.arrival_time|date:"d.m.Y H:i" }}</strong><p class="muted small">Прилёт</p></div>
+    <div><span class="muted small">{{ flight.aircraft.model }}</span>
+      {% for price in flight.prices.all %}<p>{{ price.get_seat_class_display|default:price.seat_class }} · {{ price.price }} ₽</p>{% empty %}<p class="muted">Тарифы не добавлены</p>{% endfor %}
+    </div>
+  </article>
+{% empty %}
+  <div class="empty-state"><h2>Рейсы не найдены</h2><p>Попробуйте изменить параметры поиска или добавьте рейсы через админ-панель.</p></div>
+{% endfor %}
+{% endblock %}

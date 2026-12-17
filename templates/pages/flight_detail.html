@@ -1,0 +1,88 @@
+ {% extends "base.html" %}
+
+{% block title %}Рейс {{ flight.flight_number }} — SkyRoute{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">Информация о рейсе</p>
+    <h1>Рейс {{ flight.flight_number }}</h1>
+    <p class="muted">
+        {{ flight.departure_airport.city }} — {{ flight.arrival_airport.city }}
+    </p>
+    <a href="{% url 'flights:search' %}" class="text-link">
+        ← Вернуться к результатам поиска
+    </a>
+</section>
+
+<section class="panel">
+    <h2>Маршрут</h2>
+
+    <div class="flight-route">
+        <div class="route-point">
+            <strong>{{ flight.departure_airport.iata_code }}</strong>
+            <span>{{ flight.departure_airport.city }}</span>
+            <small>{{ flight.departure_time|date:"d.m.Y" }}</small>
+            <strong>{{ flight.departure_time|date:"H:i" }}</strong>
+        </div>
+
+        <div class="route-middle">
+            <span class="duration">{{ duration_label }}</span>
+            <div class="route-line"><span></span></div>
+            <span class="direct-flight">Время в пути</span>
+        </div>
+
+        <div class="route-point route-arrival">
+            <strong>{{ flight.arrival_airport.iata_code }}</strong>
+            <span>{{ flight.arrival_airport.city }}</span>
+            <small>{{ flight.arrival_time|date:"d.m.Y" }}</small>
+            <strong>{{ flight.arrival_time|date:"H:i" }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Информация о самолёте</h2>
+    <div class="price-row">
+        <span>Модель самолёта</span>
+        <strong>{{ flight.aircraft.model }}</strong>
+    </div>
+    <div class="price-row">
+        <span>Номер рейса</span>
+        <strong>{{ flight.flight_number }}</strong>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Доступные тарифы</h2>
+
+    {% for price in flight.prices.all %}
+        <div class="price-row">
+            <div>
+                <strong>{{ price.get_seat_class_display|default:price.seat_class }}</strong>
+                <p class="muted small">
+                    Действует с {{ price.valid_from|date:"d.m.Y" }}
+                    по {{ price.valid_to|date:"d.m.Y" }}
+                </p>
+            </div>
+            <strong>{{ price.price }} ₽</strong>
+        </div>
+    {% empty %}
+        <p class="muted">
+            Для этого рейса пока нет доступных тарифов.
+        </p>
+    {% endfor %}
+</section>
+<section class="panel booking-cta">
+    <h2>Понравился этот рейс?</h2>
+    <p class="muted">
+        Выберите доступное место и оформите бронирование.
+    </p>
+
+    <a
+        href="{% url 'bookings:create' flight.flight_id %}"
+        class="button"
+    >
+        Забронировать этот рейс
+    </a>
+</section>
+{% endblock %}

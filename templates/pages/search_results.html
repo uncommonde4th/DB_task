@@ -1,23 +1,192 @@
+
 {% extends "base.html" %}
+
 {% block title %}Результаты поиска — SkyRoute{% endblock %}
+
 {% block content %}
+
 <section class="page-heading">
-  <p class="eyebrow">Расписание</p><h1>Доступные рейсы</h1>
-  <a href="{% url 'flights:home' %}" class="text-link">← Изменить поиск</a>
+    <p class="eyebrow">Расписание авиарейсов</p>
+    <h1>Найденные рейсы</h1>
+    <p class="muted">
+        Подберите подходящий рейс и тариф для своего путешествия.
+    </p>
+    <a href="{% url 'flights:home' %}" class="text-link">
+        ← Вернуться к поиску
+    </a>
 </section>
-{% if form.errors %}<div class="alert">{{ form.errors }}</div>{% endif %}
-{% for flight in flights %}
-  <article class="flight-card">
-    <div><span class="muted small">{{ flight.flight_number }}</span>
-      <h2>{{ flight.departure_airport.iata_code }} <span class="arrow">→</span> {{ flight.arrival_airport.iata_code }}</h2>
-      <p>{{ flight.departure_airport.city }} — {{ flight.arrival_airport.city }}</p></div>
-    <div><strong>{{ flight.departure_time|date:"d.m.Y H:i" }}</strong><p class="muted small">Вылет</p></div>
-    <div><strong>{{ flight.arrival_time|date:"d.m.Y H:i" }}</strong><p class="muted small">Прилёт</p></div>
-    <div><span class="muted small">{{ flight.aircraft.model }}</span>
-      {% for price in flight.prices.all %}<p>{{ price.get_seat_class_display|default:price.seat_class }} · {{ price.price }} ₽</p>{% empty %}<p class="muted">Тарифы не добавлены</p>{% endfor %}
+
+<section class="panel results-filter">
+    <div class="filter-heading">
+        <div>
+            <h2>Параметры поиска</h2>
+            <p class="muted small">Уточните условия путешествия</p>
+        </div>
     </div>
-  </article>
-{% empty %}
-  <div class="empty-state"><h2>Рейсы не найдены</h2><p>Попробуйте изменить параметры поиска или добавьте рейсы через админ-панель.</p></div>
-{% endfor %}
+
+    <form method="get" action="{% url 'flights:search' %}"
+          class="results-form">
+
+        <div class="field">
+            <label for="{{ form.departure.id_for_label }}">Откуда</label>
+            {{ form.departure }}
+        </div>
+
+        <div class="field">
+            <label for="{{ form.arrival.id_for_label }}">Куда</label>
+            {{ form.arrival }}
+        </div>
+
+        <div class="field">
+            <label for="{{ form.departure_date.id_for_label }}">
+                Дата вылета
+            </label>
+            {{ form.departure_date }}
+        </div>
+
+        <div class="field">
+            <label for="{{ form.seat_class.id_for_label }}">
+                Класс обслуживания
+            </label>
+            {{ form.seat_class }}
+        </div>
+
+        <div class="field">
+            <label for="{{ form.sort_by.id_for_label }}">
+                Сортировка
+            </label>
+            {{ form.sort_by }}
+        </div>
+
+        <button type="submit" class="button">
+            Применить
+        </button>
+    </form>
+
+    {% if form.errors %}
+        <div class="alert">
+            {{ form.errors }}
+        </div>
+    {% endif %}
+</section>
+
+<section class="results-section">
+
+    <div class="results-heading">
+        <div>
+            <h2>Доступные рейсы</h2>
+            <p class="muted small">
+                Найдено рейсов: {{ total_count }}
+            </p>
+        </div>
+    </div>
+
+    {% for flight in flights %}
+
+        <article class="flight-card">
+
+            <div class="flight-main">
+                <span class="flight-number">
+                    {{ flight.flight_number }}
+                </span>
+
+                <div class="flight-route">
+                    <div class="route-point">
+                        <strong>{{ flight.departure_airport.iata_code }}</strong>
+                        <span>{{ flight.departure_airport.city }}</span>
+                        <small>
+                            {{ flight.departure_time|date:"d.m.Y" }}
+                        </small>
+                        <strong>
+                            {{ flight.departure_time|date:"H:i" }}
+                        </strong>
+                    </div>
+
+                    <div class="route-middle">
+                        <span class="duration">
+                            {{ flight.duration_label }}
+                        </span>
+                        <div class="route-line">
+                            <span></span>
+                        </div>
+                        <span class="direct-flight">Прямой рейс</span>
+                    </div>
+
+                    <div class="route-point route-arrival">
+                        <strong>{{ flight.arrival_airport.iata_code }}</strong>
+                        <span>{{ flight.arrival_airport.city }}</span>
+                        <small>
+                            {{ flight.arrival_time|date:"d.m.Y" }}
+                        </small>
+                        <strong>
+                            {{ flight.arrival_time|date:"H:i" }}
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="aircraft-info">
+                    <span class="muted small">Самолёт</span>
+                    <strong>{{ flight.aircraft.model }}</strong>
+                </div>
+            </div>
+
+            <div class="flight-prices">
+                <h3>Тарифы</h3>
+
+                {% for price in flight.prices.all %}
+                    <div class="price-row">
+                        <span>
+                            {{ price.get_seat_class_display|default:price.seat_class }}
+                        </span>
+                        <strong>
+                            {{ price.price }} ₽
+                        </strong>
+                    </div>
+                {% empty %}
+                    <p class="muted small">
+                        Тарифы пока не добавлены
+                    </p>
+                {% endfor %}
+            </div>
+
+            <div class="flight-actions">
+                <a
+                    href="{% url 'flights:detail' flight.flight_id %}"
+                    class="button"
+                >
+                    Подробнее о рейсе
+                </a>
+                <a
+                    href="{% url 'bookings:create' flight.flight_id %}"
+                    class="button"
+                >
+                    Забронировать
+                </a>
+            </div>
+        </article>
+
+    {% empty %}
+
+        <div class="empty-state">
+            <div class="empty-icon">✈</div>
+            <h2>Подходящие рейсы не найдены</h2>
+            <p class="muted">
+                Попробуйте изменить дату, направление или класс обслуживания.
+            </p>
+            <a href="{% url 'flights:home' %}" class="button empty-button">
+                Изменить поиск
+            </a>
+        </div>
+
+    {% endfor %}
+
+    {% if total_count > 100 %}
+        <p class="muted small results-limit">
+            Показаны первые 100 рейсов. Уточните параметры поиска,
+            чтобы найти нужный вариант.
+        </p>
+    {% endif %}
+
+</section>
+
 {% endblock %}

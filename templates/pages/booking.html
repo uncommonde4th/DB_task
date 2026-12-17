@@ -1,0 +1,203 @@
+
+{% extends "base.html" %}
+
+{% block title %}Бронирование — SkyRoute{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">Бронирование билета</p>
+    <h1>Оформление поездки</h1>
+    <p class="muted">
+        {{ flight.departure_airport.city }}
+        — {{ flight.arrival_airport.city }}
+    </p>
+</section>
+
+<section class="panel">
+    <h2>Информация о рейсе</h2>
+
+    <div class="price-row">
+        <span>Номер рейса</span>
+        <strong>{{ flight.flight_number }}</strong>
+    </div>
+
+    <div class="price-row">
+        <span>Вылет</span>
+        <strong>{{ flight.departure_time|date:"d.m.Y H:i" }}</strong>
+    </div>
+
+    <div class="price-row">
+        <span>Прилёт</span>
+        <strong>{{ flight.arrival_time|date:"d.m.Y H:i" }}</strong>
+    </div>
+
+    <div class="price-row">
+        <span>Самолёт</span>
+        <strong>{{ flight.aircraft.model }}</strong>
+    </div>
+</section>
+
+{% if success %}
+<section class="panel">
+    <h2>Бронирование оформлено!</h2>
+
+    <p>
+        Пассажир:
+        <strong>
+            {{ form.cleaned_data.first_name }}
+            {{ form.cleaned_data.last_name }}
+        </strong>
+    </p>
+
+    <p>Место: <strong>{{ selected_seat }}</strong></p>
+    <p>Стоимость: <strong>{{ selected_price }} ₽</strong></p>
+    <p>Код бронирования: <strong>{{ booking_code }}</strong></p>
+    <p>Номер билета: <strong>{{ ticket_number }}</strong></p>
+
+    <p class="muted">
+        Бронирование и билет сохранены в базе данных.
+    </p>
+
+    <a href="{% url 'flights:search' %}" class="button">
+        Вернуться к поиску
+    </a>
+</section>
+
+{% else %}
+<section class="panel">
+    <h2>Данные пассажира</h2>
+
+    <form method="post" class="booking-form" id="booking-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for hidden in form.hidden_fields %}
+            {{ hidden }}
+            {% for error in hidden.errors %}
+                <p class="form-error">{{ error }}</p>
+            {% endfor %}
+        {% endfor %}
+
+        {% for field in form.visible_fields %}
+            <div class="field">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% for error in field.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <h2>Выберите место</h2>
+
+        <p class="muted small">
+            На схеме показаны все места самолёта.
+            Серые места уже заняты и недоступны для бронирования.
+        </p>
+
+        {% if all_seats %}
+            <div class="seat-legend">
+                <span>
+                    <i class="seat sample-free"></i>
+                    Свободно
+                </span>
+                <span>
+                    <i class="seat sample-selected"></i>
+                    Выбрано
+                </span>
+                <span>
+                    <i class="seat sample-occupied"></i>
+                    Занято
+                </span>
+                <span>
+                    <i class="seat sample-unavailable"></i>
+                    Нет тарифа
+                </span>
+            </div>
+
+
+            <div class="seat-map" id="seat-map">
+                {% regroup all_seats by seat_class as seat_groups %}
+
+                {% for group in seat_groups %}
+                    <div class="seat-class-section">
+                        <h3 class="seat-class-heading">
+                            {% if group.grouper == "FIRST" %}
+                                Первый класс
+                            {% elif group.grouper == "BUSINESS" %}
+                                Бизнес-класс
+                            {% else %}
+                                Эконом-класс
+                            {% endif %}
+                        </h3>
+
+                        <div class="aircraft-cabin">
+                            {% for seat in group.list %}
+                                {% ifchanged seat.seat_number|slice:":-1" %}
+                                    {% if not forloop.first %}
+                                        </div>
+                                    {% endif %}
+                                    <div class="aircraft-row">
+                                        <span class="row-number">
+                                            {{ seat.seat_number|slice:":-1" }}
+                                        </span>
+                                {% endifchanged %}
+
+                                
+                                <button
+                                    type="button"
+                                    class="seat
+                                        seat-position-{{ seat.seat_number|slice:'-1'|lower }}
+                                        {% if seat.is_occupied %}
+                                            seat-occupied
+                                        {% elif not seat.is_bookable %}
+                                            seat-unavailable
+                                        {% endif %}"
+                                    data-seat="{{ seat.seat_number }}"
+                                    data-seat-id="{{ seat.seat_id }}"
+                                    data-price-id="{{ seat.price_id|default_if_none:'' }}"
+                                    data-seat-class="{{ seat.seat_class }}"
+                                    data-price="{{ seat.price|default_if_none:'' }}"
+                                    aria-pressed="false"
+                                    {% if not seat.is_bookable %}disabled{% endif %}
+                                >
+                                    {{ seat.seat_number }}
+                                </button>
+
+
+                                {% if forloop.last %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+
+            <p id="selected-seat-label" class="muted">
+                Место не выбрано
+            </p>
+
+            <button type="submit" class="button">
+                Проверить данные и оформить бронирование
+            </button>
+
+        {% else %}
+            <p class="muted">
+                Для этого рейса не найдены места самолёта.
+            </p>
+        {% endif %}
+    </form>
+</section>
+{% endif %}
+{% endblock %}

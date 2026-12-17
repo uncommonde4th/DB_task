@@ -293,6 +293,9 @@ BEGIN
 END;
 $$;
 
+ALTER TABLE public.bookings
+    ALTER COLUMN booking_date SET DEFAULT CURRENT_TIMESTAMP;
+
 COMMENT ON COLUMN airports.timezone_name IS
     'IANA time-zone name used when displaying local airport times.';
 COMMENT ON COLUMN bookings.status IS

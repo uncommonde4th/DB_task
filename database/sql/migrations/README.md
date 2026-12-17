@@ -8,3 +8,8 @@
 Перед применением сделайте резервную копию. Миграция `003` допускает повторный запуск: триггеры пересоздаются, функции обновляются.
 
 3. `004_install_booking_routines_and_audit.sql` — создаёт функцию доступных мест, атомарную функцию создания бронирования с билетами, процедуру отмены бронирования и аудит таблиц `bookings`/`tickets`. Выполняется после `002` и `003`. Миграция допускает повторный запуск.
+
+
+## Migration 005 — booking_date default and routine fix
+
+Apply `005_fix_booking_date_default_and_routine.sql` to databases that already ran migrations 002 and 004. It sets a database-level default for `bookings.booking_date` and reinstalls the corrected booking routine, which now supplies `booking_date` explicitly. Run the migration through `psql -f` so `\ir` resolves correctly.

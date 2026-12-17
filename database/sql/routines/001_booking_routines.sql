@@ -79,8 +79,12 @@ BEGIN
             USING ERRCODE = '22023';
     END IF;
 
-    INSERT INTO public.bookings (passenger_id, booking_code, status)
-    VALUES (p_passenger_id, p_booking_code, 'CONFIRMED')
+    INSERT INTO public.bookings (
+        passenger_id, booking_code, booking_date, status
+    )
+    VALUES (
+        p_passenger_id, p_booking_code, CURRENT_TIMESTAMP, 'CONFIRMED'
+    )
     RETURNING booking_id INTO v_booking_id;
 
     FOR v_item IN

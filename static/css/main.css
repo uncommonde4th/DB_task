@@ -1096,6 +1096,24 @@ body {
     margin-left: 20px;
 }
 
+.aircraft-row .seat.seat-occupied,
+.aircraft-row .seat.seat-occupied:disabled {
+    background-color: #9ca3af;
+    border-color: #9ca3af;
+    color: #ffffff;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.aircraft-row .seat.seat-unavailable,
+.aircraft-row .seat.seat-unavailable:disabled {
+    background-color: #e5e7eb;
+    border-color: #d1d5db;
+    color: #6b7280;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
 .aircraft-row .seat:disabled {
     cursor: not-allowed;
     transform: none;
@@ -1121,7 +1139,6 @@ body {
     color: #a12b24;
 }
 
-/* Analytics report list: each item cleanly on its own row */
 .report-list {
     display: flex;
     flex-direction: column;

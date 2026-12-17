@@ -37,7 +37,11 @@ def _run_query(sql, params=None):
 
 
 def analytics_home(request):
-    cards = [{"slug": slug, "title": title} for slug, (_, title) in REPORTS.items()]
+    cards = [
+        {"slug": slug, "title": title}
+        for slug, (_, title) in REPORTS.items()
+        if slug != "monthly-route-sales"
+    ]
     with connection.cursor() as cursor:
         cursor.execute("""
             SELECT COUNT(*) FROM public.flights WHERE departure_time >= CURRENT_TIMESTAMP

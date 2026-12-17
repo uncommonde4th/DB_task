@@ -62,7 +62,6 @@ class Ticket(models.Model):
     ticket_number = models.CharField(max_length=20, unique=True)
     issued_at = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=ISSUED)
-    # price_id с составным FK (price_id, flight_id) обеспечивается SQL-уровнем.
     price_record = models.ForeignKey(
         FlightPrice,
         on_delete=models.PROTECT,

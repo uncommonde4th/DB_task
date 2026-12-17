@@ -2,7 +2,8 @@ WITH params AS (
     SELECT
         'SVO'::VARCHAR(3) AS departure_iata,
         'LED'::VARCHAR(3) AS arrival_iata,
-        ((CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow')::DATE + 2) AS departure_date
+        (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow')::DATE AS date_from,
+        ((CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Moscow')::DATE + 7) AS date_to
 ),
 matching_flights AS (
     SELECT
@@ -22,7 +23,7 @@ matching_flights AS (
     CROSS JOIN params AS p
     WHERE dep.iata_code = p.departure_iata
       AND arr.iata_code = p.arrival_iata
-      AND (f.departure_time AT TIME ZONE dep.timezone_name)::DATE = p.departure_date
+      AND (f.departure_time AT TIME ZONE dep.timezone_name)::DATE BETWEEN p.date_from AND p.date_to
 )
 SELECT
     mf.flight_id,

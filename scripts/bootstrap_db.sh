@@ -53,7 +53,6 @@ END;
 $$;
 SQL
 
-# Fresh database: create the canonical schema. Existing database: upgrade in place.
 has_airports=$($PSQL -Atqc "SELECT to_regclass('public.airports') IS NOT NULL")
 if [ "$has_airports" = "f" ]; then
     echo 'Installing fresh SkyRoute schema...'
@@ -64,18 +63,15 @@ else
     $PSQL -f /app/database/sql/migrations/003_install_business_integrity_triggers.sql
 fi
 
-# Idempotently install audit triggers and booking routines on both paths.
 $PSQL -f /app/database/sql/migrations/004_install_booking_routines_and_audit.sql
 $PSQL -f /app/database/sql/migrations/005_fix_booking_date_default_and_routine.sql
 $PSQL -f /app/database/sql/migrations/006_install_analytics.sql
 $PSQL -f /app/database/sql/indexes/002_create_optimization_indexes.sql
 
-# Django's schema migrations run as the database owner, not as the runtime role.
 export POSTGRES_USER="$POSTGRES_ADMIN_USER"
 export POSTGRES_PASSWORD="$POSTGRES_ADMIN_PASSWORD"
 python /app/manage.py migrate --fake-initial --noinput
 
-# Runtime role gets only the privileges needed by the application.
 $PSQL -v app_user="$POSTGRES_APP_USER" <<'SQL'
 SELECT set_config('skyroute.app_user', :'app_user', false) AS _set_app_user \gset
 DO $$
@@ -93,7 +89,6 @@ $$;
 SQL
 
 
-# Ensure future objects created by the owner are usable by the runtime role.
 $PSQL -v app_user="$POSTGRES_APP_USER" <<'SQL'
 SELECT set_config('skyroute.app_user', :'app_user', false) AS _set_app_user \gset
 DO $$

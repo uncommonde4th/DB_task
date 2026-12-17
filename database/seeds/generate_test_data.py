@@ -425,7 +425,8 @@ def load_dataset(
     )
 
     sale_today = datetime.now(MOSCOW).date()
-    valid_from = sale_today - timedelta(days=30)
+    sale_history_days = 365 if mode == "performance" else 30
+    valid_from = sale_today - timedelta(days=sale_history_days)
     valid_to = sale_today + timedelta(days=365)
     base_prices = {"ECONOMY": 12500, "BUSINESS": 36500, "FIRST": 82000}
     flight_ids = [values[0] for values in flights_by_sequence.values()]
@@ -478,8 +479,9 @@ def load_dataset(
 
     def booking_rows_generator() -> Iterable[tuple[int, str, datetime, str]]:
         for sequence in range(1, ticket_count + 1):
+            history_days = 365 if mode == "performance" else 31
             booking_date = now - timedelta(
-                days=rng.randrange(0, 31),
+                days=rng.randrange(0, history_days),
                 minutes=rng.randrange(0, 24 * 60),
             )
             yield (
@@ -496,10 +498,11 @@ def load_dataset(
     )
     booking_codes = [f"{prefix}-B-{i:010d}" for i in range(1, ticket_count + 1)]
     booking_rows = conn.execute(
-        "SELECT booking_id, booking_code FROM public.bookings WHERE booking_code = ANY(%s)",
+        "SELECT booking_id, booking_code, booking_date FROM public.bookings WHERE booking_code = ANY(%s)",
         (booking_codes,),
     ).fetchall()
-    booking_map = {str(code): int(booking_id) for booking_id, code in booking_rows}
+    booking_map = {str(code): int(booking_id) for booking_id, code, _booking_date in booking_rows}
+    booking_date_map = {str(code): booking_date for _booking_id, code, booking_date in booking_rows}
     if len(booking_map) != ticket_count:
         raise RuntimeError("Not all generated bookings could be resolved")
 
@@ -530,13 +533,14 @@ def load_dataset(
                 price_id,
                 seat_id,
                 f"{prefix}-T-{sequence:012d}",
+                booking_date_map[f"{prefix}-B-{sequence:010d}"],
                 "ISSUED",
             )
 
     inserted_tickets = copy_rows(
         conn,
         """COPY public.tickets
-           (booking_id, flight_id, price_id, seat_id, ticket_number, status)
+           (booking_id, flight_id, price_id, seat_id, ticket_number, issued_at, status)
            FROM STDIN""",
         ticket_rows_generator(),
     )

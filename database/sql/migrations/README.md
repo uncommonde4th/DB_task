@@ -13,3 +13,6 @@
 ## Migration 005 — booking_date default and routine fix
 
 Apply `005_fix_booking_date_default_and_routine.sql` to databases that already ran migrations 002 and 004. It sets a database-level default for `bookings.booking_date` and reinstalls the corrected booking routine, which now supplies `booking_date` explicitly. Run the migration through `psql -f` so `\ir` resolves correctly.
+
+
+6. `006_install_analytics.sql` — устанавливает два обычных представления и материализованное представление месячных продаж, а также процедуру его обновления. Запускается после 005. Выполнять через `psql -f`, так как миграция использует `\ir`.

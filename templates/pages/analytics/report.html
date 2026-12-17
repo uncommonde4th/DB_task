@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — SkyRoute{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">Аналитика</p>
+    <h1>{{ title }}</h1>
+    <a href="{% url 'analytics:home' %}" class="text-link">← К списку отчётов</a>
+    <p class="muted small">Строк в результате: {{ row_count }}</p>
+</section>
+
+<section class="panel table-panel">
+    {% if page_obj.object_list %}
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead><tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                    {% for row in page_obj.object_list %}
+                        <tr>{% for value in row.values %}<td>{{ value|default_if_none:"—" }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="pagination" aria-label="Страницы отчёта">
+                {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">← Назад</a>{% endif %}
+                <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Вперёд →</a>{% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <p class="muted">По выбранным условиям данных пока нет.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}База данных недоступна — SkyRoute{% endblock %}
+
+{% block content %}
+<section class="panel empty-state">
+    <h1>Сервис временно недоступен</h1>
+    <p class="muted">Не удалось выполнить операцию с базой данных. Данные не были подтверждены частично. Попробуйте обновить страницу немного позже.</p>
+    <a class="button" href="{% url 'flights:home' %}">Вернуться к поиску рейсов</a>
+</section>
+{% endblock %}

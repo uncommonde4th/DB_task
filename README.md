@@ -21,6 +21,19 @@ docker compose up --build
 docker compose exec web python manage.py createsuperuser
 ```
 
+## Тесты
+
+```bash
+docker compose --profile tools run --rm test-sql
+docker compose --profile tools run --rm test-app
+```
+
+## Генерация большого набора данных
+
+```bash
+docker compose --profile tools run --rm seed-performance
+```
+
 ## Локальный запуск без Docker
 
 Требуется установленный PostgreSQL. Создайте БД и пользователя согласно `.env`,

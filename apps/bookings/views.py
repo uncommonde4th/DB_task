@@ -8,8 +8,8 @@ from django.utils import timezone
 
 from apps.flights.models import Flight
 
-from .forms import PassengerBookingForm
-from .models import Passenger
+from .forms import BookingLookupForm, PassengerBookingForm
+from .models import Booking, Passenger
 
 
 class SeatUnavailableError(Exception):
@@ -219,4 +219,43 @@ def booking_page(request, flight_id):
             "selected_seat": selected_seat,
             "selected_price": selected_price,
         },
+    )
+
+
+def manage_booking(request):
+    booking = None
+    form = BookingLookupForm(request.POST or request.GET or None)
+
+    if request.method == "POST" and "cancel_booking" in request.POST:
+        code = request.POST.get("booking_code", "").strip().upper()
+        try:
+            booking = Booking.objects.get(booking_code=code)
+            with transaction.atomic():
+                with connection.cursor() as cursor:
+                    cursor.execute("CALL public.skyroute_cancel_booking(%s)", [booking.booking_id])
+            booking.refresh_from_db()
+            form = BookingLookupForm(initial={"booking_code": code})
+        except Booking.DoesNotExist:
+            form.add_error("booking_code", "Бронирование с таким кодом не найдено.")
+        except DatabaseError:
+            form.add_error(None, "Не удалось отменить бронирование. Попробуйте ещё раз.")
+
+    elif form.is_valid():
+        booking = (
+            Booking.objects.select_related("passenger")
+            .prefetch_related(
+                "tickets__flight__departure_airport",
+                "tickets__flight__arrival_airport",
+                "tickets__seat",
+            )
+            .filter(booking_code=form.cleaned_data["booking_code"])
+            .first()
+        )
+        if booking is None:
+            form.add_error("booking_code", "Бронирование с таким кодом не найдено.")
+
+    return render(
+        request,
+        "pages/bookings/manage.html",
+        {"form": form, "booking": booking},
     )

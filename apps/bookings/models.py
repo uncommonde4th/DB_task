@@ -17,10 +17,20 @@ class Passenger(models.Model):
 
 
 class Booking(models.Model):
+    CONFIRMED = "CONFIRMED"
+    CANCELLED = "CANCELLED"
+    STATUS_CHOICES = [(CONFIRMED, "Подтверждено"), (CANCELLED, "Отменено")]
+
     booking_id = models.BigAutoField(primary_key=True)
-    passenger = models.ForeignKey(Passenger, on_delete=models.PROTECT, db_column="passenger_id", related_name="bookings")
+    passenger = models.ForeignKey(
+        Passenger,
+        on_delete=models.PROTECT,
+        db_column="passenger_id",
+        related_name="bookings",
+    )
     booking_code = models.CharField(max_length=16, unique=True)
     booking_date = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=CONFIRMED)
 
     class Meta:
         db_table = "bookings"
@@ -31,21 +41,46 @@ class Booking(models.Model):
 
 
 class Ticket(models.Model):
+    ISSUED = "ISSUED"
+    CANCELLED = "CANCELLED"
+    STATUS_CHOICES = [(ISSUED, "Выписан"), (CANCELLED, "Отменён")]
+
     ticket_id = models.BigAutoField(primary_key=True)
-    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, db_column="booking_id", related_name="tickets")
-    flight = models.ForeignKey(Flight, on_delete=models.PROTECT, db_column="flight_id", related_name="tickets")
+    booking = models.ForeignKey(
+        Booking,
+        on_delete=models.PROTECT,
+        db_column="booking_id",
+        related_name="tickets",
+    )
+    flight = models.ForeignKey(
+        Flight, on_delete=models.PROTECT, db_column="flight_id", related_name="tickets"
+    )
     price = models.DecimalField(max_digits=10, decimal_places=2)
-    seat = models.ForeignKey(AircraftSeat, on_delete=models.PROTECT, db_column="seat_id")
+    seat = models.ForeignKey(
+        AircraftSeat, on_delete=models.PROTECT, db_column="seat_id"
+    )
     ticket_number = models.CharField(max_length=20, unique=True)
     issued_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=ISSUED)
     # price_id с составным FK (price_id, flight_id) обеспечивается SQL-уровнем.
-    price_record = models.ForeignKey(FlightPrice, on_delete=models.PROTECT, db_column="price_id", related_name="tickets")
+    price_record = models.ForeignKey(
+        FlightPrice,
+        on_delete=models.PROTECT,
+        db_column="price_id",
+        related_name="tickets",
+    )
 
     class Meta:
         db_table = "tickets"
         constraints = [
-            models.UniqueConstraint(fields=["flight", "seat"], name="ticket_flight_seat_unique"),
-            models.CheckConstraint(condition=models.Q(price__gt=0), name="ticket_price_positive"),
+            models.UniqueConstraint(
+                fields=["flight", "seat"],
+                condition=models.Q(status="ISSUED"),
+                name="tickets_one_issued_seat_per_flight",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(price__gt=0), name="ticket_price_positive"
+            ),
         ]
 
     def __str__(self):

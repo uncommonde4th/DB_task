@@ -12,46 +12,58 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
-// Выбор места для бронирования.
+// Выбор места для бронирования (через делегирование событий).
 document.addEventListener("DOMContentLoaded", () => {
     const seatMap = document.querySelector("#seat-map");
-
     if (!seatMap) return;
 
     const seatIdInput = document.querySelector("#id_seat_id");
     const priceIdInput = document.querySelector("#id_price_id");
     const seatLabel = document.querySelector("#selected-seat-label");
-    const seats = seatMap.querySelectorAll("[data-seat]");
-
-    seats.forEach((seat) => {
-        seat.addEventListener("click", () => {
-            seats.forEach((item) => {
-                item.classList.remove("selected");
-                item.setAttribute("aria-pressed", "false");
-            });
-
-            seat.classList.add("selected");
-            seat.setAttribute("aria-pressed", "true");
-
-            seatIdInput.value = seat.dataset.seatId;
-            priceIdInput.value = seat.dataset.priceId;
-
-            const number = seat.dataset.seat;
-            const seatClass = seat.dataset.seatClass;
-            const price = seat.dataset.price;
-
-            seatLabel.textContent =
-                `Выбрано место: ${number} · ${seatClass} · ${price} ₽`;
-        });
-    });
-
     const bookingForm = document.querySelector("#booking-form");
+
+    const resetSelectionUI = () => {
+        seatMap.querySelectorAll("[data-seat]").forEach((item) => {
+            item.classList.remove("selected");
+            item.setAttribute("aria-pressed", "false");
+        });
+    };
+
+    seatMap.addEventListener("click", (event) => {
+        const seat = event.target.closest("button[data-seat]");
+        if (!seat || seat.disabled) return;
+
+        const seatId = seat.dataset.seatId || "";
+        const priceId = seat.dataset.priceId || "";
+        if (!seatId || !priceId) return;
+
+        resetSelectionUI();
+        seat.classList.add("selected");
+        seat.setAttribute("aria-pressed", "true");
+
+        if (seatIdInput) seatIdInput.value = seatId;
+        if (priceIdInput) priceIdInput.value = priceId;
+
+        if (seatLabel) {
+            const number = seat.dataset.seat || "";
+            const seatClass = seat.dataset.seatClass || "";
+            const price = seat.dataset.price || "";
+            seatLabel.textContent = `Выбрано место: ${number} · ${seatClass} · ${price} ₽`;
+            seatLabel.classList.remove("is-error");
+            seatLabel.classList.add("is-selected");
+        }
+    });
 
     if (bookingForm) {
         bookingForm.addEventListener("submit", (event) => {
-            if (!seatIdInput.value || !priceIdInput.value) {
+            if (!seatIdInput?.value || !priceIdInput?.value) {
                 event.preventDefault();
-                seatLabel.textContent = "Сначала выберите место.";
+                if (seatLabel) {
+                    seatLabel.textContent = "Сначала выберите свободное место на схеме.";
+                    seatLabel.classList.remove("is-selected");
+                    seatLabel.classList.add("is-error");
+                }
+                seatMap.scrollIntoView({ behavior: "smooth", block: "center" });
             }
         });
     }

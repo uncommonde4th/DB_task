@@ -44,6 +44,8 @@ CREATE INDEX IF NOT EXISTS mv_monthly_route_sales_month_idx
 
 CREATE OR REPLACE PROCEDURE public.skyroute_refresh_monthly_route_sales()
 LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
 AS $$
 BEGIN
     REFRESH MATERIALIZED VIEW public.mv_monthly_route_sales;

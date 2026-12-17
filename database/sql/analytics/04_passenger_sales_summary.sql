@@ -21,4 +21,4 @@ WHERE b.status = 'CONFIRMED'
 GROUP BY p.passenger_id, p.first_name, p.last_name
 HAVING COUNT(t.ticket_id) > 0
 ORDER BY total_spent DESC, issued_ticket_count DESC
-LIMIT 100;
+;

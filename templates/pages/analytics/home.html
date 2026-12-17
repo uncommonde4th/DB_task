@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Аналитика — SkyRoute{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">Управление авиаперелетами</p>
+    <h1>Аналитика и отчёты</h1>
+    <p class="muted">Операционные показатели, продажи, загрузка рейсов и спрос.</p>
+</section>
+
+<section class="panel">
+    <div class="stats-grid">
+        <div class="stat-card"><span class="muted">Предстоящие рейсы</span><strong>{{ upcoming_flights }}</strong></div>
+        <div class="stat-card"><span class="muted">Подтверждённые бронирования</span><strong>{{ confirmed_bookings }}</strong></div>
+        <div class="stat-card"><span class="muted">Выручка по выписанным билетам</span><strong>{{ issued_revenue|floatformat:2 }} ₽</strong></div>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Отчёты</h2>
+    <div class="report-list">
+        {% for report in reports %}
+        <a class="report-link" href="{% url 'analytics:report' report.slug %}">
+            <span>{{ report.title }}</span><span aria-hidden="true">→</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Материализованное представление</h2>
+    <p class="muted">Сводка продаж по месяцам, маршрутам и классам обслуживания (<code>mv_monthly_route_sales</code>).
+    </p>
+    <div class="mv-actions">
+        <a class="button" href="{% url 'analytics:report' 'monthly-route-sales' %}">Открыть материализованный отчёт</a>
+        <form method="post" action="{% url 'analytics:refresh' %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-secondary">Обновить сводку продаж</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

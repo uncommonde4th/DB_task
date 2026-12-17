@@ -1,4 +1,5 @@
 
+from django.core.paginator import Paginator
 from django.db.models import (
     DurationField,
     ExpressionWrapper,
@@ -42,23 +43,14 @@ def search_flights(request):
 
     seat_class = None
 
-    sort_by = request.GET.get("sort_by", "departure")
-
-    allowed_sort_values = {
-        "departure",
-        "price_asc",
-        "price_desc",
-        "duration",
-    }
-
-    if sort_by not in allowed_sort_values:
-        sort_by = "departure"
+    sort_by = "departure"
 
     if form.is_valid():
         departure = form.cleaned_data.get("departure")
         arrival = form.cleaned_data.get("arrival")
         departure_date = form.cleaned_data.get("departure_date")
         seat_class = form.cleaned_data.get("seat_class")
+        sort_by = form.cleaned_data.get("sort_by") or "departure"
 
         if departure:
             flights = flights.filter(
@@ -123,7 +115,8 @@ def search_flights(request):
     )
 
     total_count = flights.count()
-    flights = list(flights[:100])
+    page_obj = Paginator(flights, 20).get_page(request.GET.get("page"))
+    flights = list(page_obj.object_list)
 
     for flight in flights:
         total_seconds = int(flight.duration.total_seconds())
@@ -132,6 +125,9 @@ def search_flights(request):
 
         flight.duration_label = f"{hours} ч {minutes:02d} мин"
 
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
+
     return render(
         request,
         "pages/search_results.html",
@@ -139,6 +135,8 @@ def search_flights(request):
             "form": form,
             "flights": flights,
             "total_count": total_count,
+            "page_obj": page_obj,
+            "querystring": query_params.urlencode(),
         },
     )
 

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Моё бронирование — SkyRoute{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">Управление поездкой</p>
+    <h1>Моё бронирование</h1>
+    <p class="muted">Введите код бронирования, чтобы посмотреть билеты или отменить поездку.</p>
+</section>
+
+<section class="panel">
+    <form method="get" class="search-form">
+        <div class="field">
+            <label for="{{ form.booking_code.id_for_label }}">Код бронирования</label>
+            {{ form.booking_code }}
+            {% for error in form.booking_code.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button type="submit" class="button">Найти бронирование</button>
+    </form>
+    {% for error in form.non_field_errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+</section>
+
+{% if booking %}
+<section class="panel">
+    <div class="booking-heading">
+        <div><p class="eyebrow">Бронирование</p><h2>{{ booking.booking_code }}</h2></div>
+        <span class="status-pill status-{{ booking.status|lower }}">{{ booking.get_status_display|default:booking.status }}</span>
+    </div>
+    <p><strong>Пассажир:</strong> {{ booking.passenger.first_name }} {{ booking.passenger.last_name }}</p>
+    <p><strong>Создано:</strong> {{ booking.booking_date|date:"d.m.Y H:i" }}</p>
+    <h3>Билеты</h3>
+    {% for ticket in booking.tickets.all %}
+        <div class="price-row">
+            <div>
+                <strong>{{ ticket.flight.flight_number }}</strong>
+                <p class="muted small">{{ ticket.flight.departure_airport.city }} → {{ ticket.flight.arrival_airport.city }} · место {{ ticket.seat.seat_number }}</p>
+                <p class="muted small">Билет {{ ticket.ticket_number }} · {{ ticket.get_status_display|default:ticket.status }}</p>
+            </div>
+            <strong>{{ ticket.price }} ₽</strong>
+        </div>
+    {% empty %}<p class="muted">Билеты не найдены.</p>{% endfor %}
+
+    {% if booking.status == "CONFIRMED" %}
+        <form method="post" class="cancel-form">
+            {% csrf_token %}
+            <input type="hidden" name="booking_code" value="{{ booking.booking_code }}">
+            <button type="submit" name="cancel_booking" value="1" class="button button-danger">Отменить бронирование</button>
+        </form>
+    {% else %}<p class="muted">Это бронирование уже отменено.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

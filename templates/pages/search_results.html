@@ -180,11 +180,12 @@
 
     {% endfor %}
 
-    {% if total_count > 100 %}
-        <p class="muted small results-limit">
-            Показаны первые 100 рейсов. Уточните параметры поиска,
-            чтобы найти нужный вариант.
-        </p>
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="Страницы результатов">
+            {% if page_obj.has_previous %}<a href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page_obj.previous_page_number }}">← Назад</a>{% endif %}
+            <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page_obj.next_page_number }}">Вперёд →</a>{% endif %}
+        </nav>
     {% endif %}
 
 </section>
